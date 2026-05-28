@@ -1892,6 +1892,10 @@
     };
 
     const renderBlocks = (blocks) => {
+      const latestBlock = blocks.find((block) => !block.error && block.time);
+      if (latestBlock) {
+        $("medianTime").textContent = formatTime(latestBlock.time);
+      }
       $("blocksBody").innerHTML = blocks.map((block) => `
         <tr>
           <td><a href="#" data-search="${escapeHtml(block.height)}">${escapeHtml(block.height)}</a></td>
@@ -2032,7 +2036,7 @@
       $("returnedPeers").textContent = t("locatedReturned", number(network.located_count), number(returnedPeerCount));
       $("syncProgress").textContent = percent(Number(chain.verification_progress || 0) * 100, 2);
       $("ibdStatus").textContent = chain.initial_block_download ? t("syncInitial") : t("syncDone");
-      $("medianTime").textContent = chain.median_time ? formatTime(chain.median_time) : "-";
+      $("medianTime").textContent = "-";
       $("chainSize").textContent = t("chainData", bytes(chain.size_on_disk));
       $("minedSupply").textContent = btcc(minedSupply);
       $("remainingSupply").textContent = t("remaining", btcc(Math.max(0, maxSupply - minedSupply)));

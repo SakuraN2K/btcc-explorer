@@ -1,0 +1,2164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BTCC 区块链浏览器</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f14;
+      --panel: #141a21;
+      --panel-2: #1b232c;
+      --line: rgba(255, 255, 255, 0.1);
+      --text: #f3f7fb;
+      --muted: #a6b0ba;
+      --muted-2: #778491;
+      --gold: #f0b90b;
+      --green: #16c784;
+      --red: #ea3943;
+      --blue: #4da3ff;
+      --chip: rgba(240, 185, 11, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b0f14;
+      color: var(--text);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--gold);
+    }
+
+    a[data-search] {
+      display: inline-block;
+    }
+
+    main {
+      width: min(1280px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 18px 0 40px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 8px 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 26px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      width: fit-content;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .brand-link:hover {
+      color: var(--text);
+    }
+
+    h1 span,
+    h2,
+    h3 {
+      color: var(--gold);
+    }
+
+    h2 {
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .actions,
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .button,
+    .nav-button {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .button.primary {
+      border-color: rgba(240, 185, 11, 0.7);
+      background: var(--gold);
+      color: #161000;
+      font-weight: 800;
+    }
+
+    .language-switch {
+      display: inline-flex;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .language-switch button {
+      min-height: 38px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      padding: 8px 12px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .language-switch button:last-child {
+      border-right: 0;
+    }
+
+    .language-switch button.active {
+      background: var(--gold);
+      color: #161000;
+      font-weight: 800;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .refresh-note {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .nav-button {
+      color: var(--muted);
+    }
+
+    .nav-button.active {
+      border-color: rgba(240, 185, 11, 0.72);
+      background: var(--chip);
+      color: var(--gold);
+    }
+
+    .search {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 14px;
+      background: #080b0f;
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: rgba(240, 185, 11, 0.72);
+    }
+
+    .page-section.hidden,
+    .hidden {
+      display: none;
+    }
+
+    .section {
+      margin-top: 22px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .card,
+    .metric {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .card-pad,
+    .metric {
+      padding: 16px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .value {
+      margin-top: 7px;
+      font-size: 22px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .sub {
+      margin-top: 5px;
+      color: var(--muted-2);
+      font-size: 12px;
+      word-break: break-word;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--muted-2);
+    }
+
+    .ok .dot {
+      background: var(--green);
+    }
+
+    .error .dot {
+      background: var(--red);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    td.numeric,
+    th.numeric {
+      text-align: right;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    code,
+    .hash {
+      font-family: "Roboto Mono", Consolas, monospace;
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .pill,
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border: 1px solid rgba(240, 185, 11, 0.38);
+      border-radius: 999px;
+      padding: 3px 9px;
+      background: var(--chip);
+      color: var(--gold);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .tag.green {
+      border-color: rgba(22, 199, 132, 0.35);
+      background: rgba(22, 199, 132, 0.12);
+      color: var(--green);
+    }
+
+    .tag.red {
+      border-color: rgba(234, 57, 67, 0.35);
+      background: rgba(234, 57, 67, 0.12);
+      color: var(--red);
+    }
+
+    .balance-cell {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .balance-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .balance-change.up {
+      color: var(--green);
+    }
+
+    .balance-change.down {
+      color: var(--red);
+    }
+
+    .result-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .result-title p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mining-card {
+      padding: 0;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(240, 185, 11, 0.13), transparent 34%),
+        var(--panel);
+    }
+
+    .mining-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 16px;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mining-hero .label {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .mining-hero .big {
+      margin-top: 8px;
+      font-size: 32px;
+      line-height: 1.1;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .mining-hero .note {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .mining-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .mining-stats .summary-item {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      background: rgba(8, 11, 15, 0.38);
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pager .button {
+      min-height: 32px;
+      padding: 5px 10px;
+    }
+
+    .summary-item {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #10161d;
+    }
+
+    .summary-item b {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .summary-item span {
+      display: block;
+      font-size: 18px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .inline-stat {
+      min-width: 0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 12px;
+      background: rgba(8, 11, 15, 0.38);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .inline-stat b {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .inline-stat span {
+      color: var(--text);
+      font-weight: 750;
+    }
+
+    .flow-card {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #10161d;
+      overflow: hidden;
+    }
+
+    .flow-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1.2fr);
+      gap: 12px;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .flow-row:last-child {
+      border-bottom: 0;
+    }
+
+    .flow-side {
+      min-width: 0;
+    }
+
+    .flow-side strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .flow-side .main {
+      font-size: 15px;
+      line-height: 1.45;
+      word-break: break-all;
+    }
+
+    .flow-arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .address-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .address-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #0c1117;
+    }
+
+    .address-line.highlight {
+      border-color: rgba(240, 185, 11, 0.55);
+      background: rgba(240, 185, 11, 0.08);
+    }
+
+    .amount {
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .amount.plus {
+      color: var(--green);
+    }
+
+    .amount.minus {
+      color: var(--red);
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kv div {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px;
+      background: #10161d;
+    }
+
+    .kv b {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #10161d;
+    }
+
+    summary {
+      padding: 14px 16px;
+      cursor: pointer;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .details-body {
+      padding: 0 16px 16px;
+    }
+
+    .two-cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .help-text {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .error-text {
+      color: var(--red);
+    }
+
+    .node-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .node {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #10161d;
+    }
+
+    .node strong {
+      display: block;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .node span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 900px) {
+      header,
+      .search,
+      .summary-grid,
+      .flow-row,
+      .two-cols {
+        grid-template-columns: 1fr;
+      }
+
+      .actions,
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .grid,
+      .kv,
+      .node-list,
+      .mining-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .mining-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-arrow {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 560px) {
+      main {
+        width: min(100vw - 24px, 1280px);
+      }
+
+      .grid,
+      .kv,
+      .node-list,
+      .mining-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .address-line {
+        grid-template-columns: 1fr;
+      }
+
+      .button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <a id="brandHome" class="brand-link" href="/" aria-label="返回首页">
+          <h1 data-i18n-html="title"><span>BTCC</span> 区块链浏览器</h1>
+        </a>
+      </div>
+      <div class="actions">
+        <a class="button" href="https://www.btc-classic.org/" target="_blank" rel="noopener noreferrer" data-i18n="officialSite">官网</a>
+        <div class="language-switch" aria-label="语言切换">
+          <button class="active" type="button" data-lang="zh">中文</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <form id="searchForm" class="search">
+      <input id="searchInput" autocomplete="off" spellcheck="false" placeholder="搜索区块高度、区块哈希、交易 ID 或 BTCC 地址" data-i18n-placeholder="searchPlaceholder">
+      <button class="button primary" type="submit" data-i18n="search">查询</button>
+    </form>
+
+    <nav class="nav" aria-label="浏览器导航">
+      <button class="nav-button active" type="button" data-page-target="homePage" data-i18n="home">首页</button>
+      <button class="nav-button" type="button" data-page-target="richPage" data-i18n="holderRanking">持币地址排行</button>
+      <button class="nav-button" type="button" data-page-target="nodesPage" data-i18n="nodes">节点</button>
+      <span class="refresh-note" data-i18n="refreshNote">每 60s 刷新数据</span>
+    </nav>
+
+    <section id="networkPage" class="grid page-section" aria-label="网络状态">
+      <div class="metric">
+        <div class="label" data-i18n="apiStatus">数据状态</div>
+        <div id="apiStatus" class="value status"><span class="dot"></span><span data-i18n="checking">检查中</span></div>
+      </div>
+      <div class="metric">
+        <div class="label" data-i18n="blockHeight">区块高度</div>
+        <div id="height" class="value">-</div>
+        <div id="heightSub" class="sub">-</div>
+      </div>
+      <div class="metric">
+        <div class="label" data-i18n="networkHashrate">全网算力</div>
+        <div id="hashrate" class="value">-</div>
+        <div id="difficulty" class="sub">-</div>
+      </div>
+      <div class="metric">
+        <div class="label" data-i18n="nodes">节点</div>
+        <div id="peers" class="value">-</div>
+        <div id="peersSub" class="sub">-</div>
+      </div>
+      <div class="metric">
+        <div class="label" data-i18n="publicNodes">公开节点</div>
+        <div id="publicPeers" class="value">-</div>
+        <div id="returnedPeers" class="sub">-</div>
+      </div>
+      <div class="metric">
+        <div class="label" data-i18n="chainSync">链同步</div>
+        <div id="syncProgress" class="value">-</div>
+        <div id="ibdStatus" class="sub">-</div>
+      </div>
+      <div class="metric">
+        <div class="label" data-i18n="latestBlockTime">最新区块时间</div>
+        <div id="medianTime" class="value">-</div>
+        <div id="chainSize" class="sub">-</div>
+      </div>
+      <div class="metric">
+        <div class="label" data-i18n="mined">已经挖出</div>
+        <div id="minedSupply" class="value">-</div>
+        <div id="remainingSupply" class="sub">-</div>
+      </div>
+    </section>
+
+    <section class="section page-section" id="miningPage">
+      <div class="section-header">
+        <h2 data-i18n="miningDifficulty">挖矿与难度</h2>
+      </div>
+      <div id="miningCard" class="card card-pad">
+        <p class="muted" data-i18n="loading">加载中</p>
+      </div>
+    </section>
+
+    <section id="resultSection" class="section hidden">
+      <div class="section-header">
+        <h2 data-i18n="queryResult">查询结果</h2>
+        <button id="clearResult" class="button" type="button" data-i18n="clearResult">清除结果</button>
+      </div>
+      <div id="result" class="card card-pad"></div>
+    </section>
+
+    <section class="section page-section" id="homePage">
+      <div class="section-header">
+        <h2 data-i18n="latestBlocks">最新区块</h2>
+        <div class="toolbar">
+          <span id="lastUpdated" class="status"><span class="dot"></span><span data-i18n="waitingRefresh">等待刷新</span></span>
+          <button id="refreshButton" class="button" type="button" data-i18n="refresh">刷新</button>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="height">高度</th>
+              <th data-i18n="blockHash">区块哈希</th>
+              <th class="numeric" data-i18n="transactions">交易</th>
+              <th class="numeric" data-i18n="size">大小</th>
+              <th class="numeric" data-i18n="time">时间</th>
+            </tr>
+          </thead>
+          <tbody id="blocksBody">
+            <tr><td colspan="5" class="muted" data-i18n="loading">加载中</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section page-section" id="homeTxPage">
+      <div class="section-header">
+        <h2 data-i18n="latestTxs">最新交易</h2>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="txId">交易 ID</th>
+              <th class="numeric" data-i18n="blockHeight">区块高度</th>
+              <th class="numeric" data-i18n="outputTotal">输出总额</th>
+              <th class="numeric" data-i18n="time">时间</th>
+            </tr>
+          </thead>
+          <tbody id="txBody">
+            <tr><td colspan="4" class="muted" data-i18n="loading">加载中</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section page-section hidden" id="richPage">
+      <div class="section-header">
+        <h2 data-i18n="holderRanking">持币地址排行</h2>
+        <div class="pager">
+          <button id="richPrev" class="button" type="button" data-i18n="prevPage">上一页</button>
+          <span id="richPageInfo">第 1 / 1 页</span>
+          <button id="richNext" class="button" type="button" data-i18n="nextPage">下一页</button>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="numeric" data-i18n="rank">排名</th>
+              <th data-i18n="address">地址</th>
+              <th class="numeric" data-i18n="balance">余额</th>
+              <th class="numeric" data-i18n="txCount">交易数</th>
+              <th class="numeric" data-i18n="share">占比</th>
+            </tr>
+          </thead>
+          <tbody id="richBody">
+            <tr><td colspan="5" class="muted" data-i18n="loading">加载中</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section page-section hidden" id="nodesPage">
+      <div class="section-header">
+        <h2 data-i18n="activeNodes">活跃节点</h2>
+      </div>
+      <div id="nodesCard" class="card">
+        <div class="card-pad muted" data-i18n="loading">加载中</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API = "/proxy";
+    const LEGACY_API = "/legacy-proxy";
+    const $ = (id) => document.getElementById(id);
+    let currentAddressContext = "";
+    let activePageId = "homePage";
+    let richRows = [];
+    let previousRichBalances = new Map();
+    let richPage = 1;
+    let currentLang = window.localStorage?.getItem("btcc_lang") === "en" ? "en" : "zh";
+    let lastBlocks = [];
+    let lastMining = null;
+    let lastNetwork = null;
+    let lastChain = null;
+    let lastQuery = "";
+    const RICH_PAGE_SIZE = 20;
+    const cache = {
+      blocks: new Map(),
+      txs: new Map()
+    };
+
+    const escapeHtml = (value) => String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+
+    const translations = {
+      zh: {
+        title: "<span>BTCC</span> 区块链浏览器",
+        officialSite: "官网",
+        homeAria: "返回首页",
+        searchPlaceholder: "搜索区块高度、区块哈希、交易 ID 或 BTCC 地址",
+        search: "查询",
+        home: "首页",
+        holderRanking: "持币地址排行",
+        nodes: "节点",
+        refreshNote: "每 60s 刷新数据",
+        apiStatus: "数据状态",
+        checking: "检查中",
+        blockHeight: "区块高度",
+        networkHashrate: "全网算力",
+        publicNodes: "公开节点",
+        chainSync: "链同步",
+        latestBlockTime: "最新区块时间",
+        mined: "已经挖出",
+        miningDifficulty: "挖矿与难度",
+        loading: "加载中",
+        queryResult: "查询结果",
+        clearResult: "清除结果",
+        latestBlocks: "最新区块",
+        waitingRefresh: "等待刷新",
+        refresh: "刷新",
+        height: "高度",
+        blockHash: "区块哈希",
+        transactions: "交易",
+        size: "大小",
+        time: "时间",
+        latestTxs: "最新交易",
+        txId: "交易 ID",
+        outputTotal: "输出总额",
+        prevPage: "上一页",
+        nextPage: "下一页",
+        rank: "排名",
+        address: "地址",
+        balance: "余额",
+        txCount: "交易数",
+        share: "占比",
+        activeNodes: "活跃节点",
+        normal: "正常",
+        apiUnavailable: "数据服务暂时不可用",
+        updated: "已更新",
+        difficulty: "难度",
+        onlineNodes: "在线节点",
+        locatedReturned: (located, returned) => `已定位 ${located}，返回 ${returned}`,
+        syncDone: "已完成同步",
+        syncInitial: "正在初始同步",
+        chainData: (value) => `链数据 ${value}`,
+        remaining: (value) => `剩余 ${value}`,
+        currentDifficulty: "当前难度",
+        nextDifficulty: "下次调整",
+        estimatedUp: (value) => `预计提升 ${value}`,
+        estimatedDown: (value) => `预计降低 ${value}`,
+        estimatedFlat: "预计不变 0.0000%",
+        algorithm: "算法",
+        sampleBlocks: "样本区块",
+        nextAdjustmentHeight: "下次调整高度",
+        averageBlockTime: "平均出块时间",
+        targetBlockTime: "目标出块时间",
+        difficultyRule: "难度规则",
+        seconds: "秒",
+        minutes: "分钟",
+        hours: "小时",
+        ago: "前",
+        later: "后",
+        pageInfo: (page, pageCount, total) => `第 ${page} / ${pageCount} 页，共 ${total} 个地址`,
+        noHolderData: "暂无持币地址数据",
+        holderUnavailable: (message) => `持币地址排名暂不可用：${message}`,
+        noTxData: "暂无交易数据",
+        unknownNode: "未知节点",
+        version: "版本",
+        location: "位置",
+        connection: "连接",
+        inbound: "入站",
+        outbound: "出站",
+        port: "端口",
+        noNodeDetails: "暂无节点详情",
+        querying: (query) => `正在查询 ${query}...`,
+        noResult: (message) => `没有找到结果：${message}`,
+        block: "区块",
+        blockSummary: (txs) => `这个区块包含 ${txs} 笔交易。`,
+        confirmations: "确认",
+        txQuantity: "交易数量",
+        blockTime: "出块时间",
+        blockSize: "区块大小",
+        previousBlock: "上一区块",
+        blockTxs: "区块交易",
+        technicalInfo: "技术信息",
+        noData: "没有数据",
+        txDetails: "交易详情",
+        addressReceived: "这个地址收到 BTCC",
+        addressSpent: "这个地址花出 BTCC",
+        addressInvolved: "这个地址参与了交易",
+        miningReward: "新区块产生的挖矿奖励",
+        onchainTransfer: "一笔已上链转账",
+        txSummary: (desc, total) => `${desc}，本次转账金额为 ${total}。`,
+        confirmed: "已确认",
+        unconfirmed: "未确认",
+        txStatus: "交易状态",
+        success: "成功",
+        pending: "等待确认",
+        confirmationsCount: "确认数",
+        currentAddressChange: "当前地址收支",
+        recipientCount: "收款地址数",
+        transferAmount: "转账金额",
+        shownRecipients: "显示收款方",
+        source: "来源",
+        destination: "去向",
+        to: "转到",
+        oldBalances: (count) => `${count} 个旧余额`,
+        recipients: (count) => `${count} 个收款地址`,
+        coinbaseReward: "挖矿奖励（Coinbase）",
+        currentAddressNet: (value) => `当前地址净变化：${value}`,
+        totalOutput: (value) => `总输出：${value}`,
+        visibleOutput: (value) => `主视图金额：${value}`,
+        likelyChangeHidden: "已隐藏疑似找零地址，完整输出在技术明细里",
+        currentAddressReceivedAmount: "当前地址收到的金额",
+        mainRecipients: "主要收款方",
+        onlyFirstRecipients: (count) => `只展示前 ${count} 个，完整列表在技术明细里`,
+        noRecipientData: "没有收款方数据",
+        noAddressOutput: "无地址输出",
+        currentAddress: "当前地址",
+        txRawInfo: "交易 ID 和原始信息",
+        versionLabel: "版本",
+        technicalInputsOutputs: "技术明细：输入和输出",
+        inputsWhereFrom: "输入：钱从哪里来",
+        outputsWhereTo: "完整输出：链上实际发到哪里",
+        sourceTx: "来源交易",
+        sourceIndex: "来源编号",
+        recipientAddress: "收款地址",
+        amount: "金额",
+        noInputData: "没有输入数据",
+        noOutputData: "没有输出数据",
+        addressDetails: "地址详情",
+        addressSummary: (balance) => `这个地址当前余额为 ${balance}。`,
+        confirmedBalance: "已确认",
+        unconfirmedBalance: "未确认",
+        totalReceived: "总收入",
+        totalSent: "总支出",
+        recentTransactions: "最近交易",
+        type: "类型",
+        addressChange: "本地址变化",
+        income: "收入",
+        expense: "支出",
+        related: "相关",
+        noAddressTxs: "当前地址暂无可用交易记录"
+      },
+      en: {
+        title: "<span>BTCC</span> Blockchain Explorer",
+        officialSite: "Official Site",
+        homeAria: "Back to home",
+        searchPlaceholder: "Search block height, block hash, transaction ID, or BTCC address",
+        search: "Search",
+        home: "Home",
+        holderRanking: "Holder Address Ranking",
+        nodes: "Nodes",
+        refreshNote: "Data refreshes every 60s",
+        apiStatus: "Status",
+        checking: "Checking",
+        blockHeight: "Block Height",
+        networkHashrate: "Network Hashrate",
+        publicNodes: "Public Nodes",
+        chainSync: "Chain Sync",
+        latestBlockTime: "Latest Block Time",
+        mined: "Mined",
+        miningDifficulty: "Mining & Difficulty",
+        loading: "Loading",
+        queryResult: "Query Result",
+        clearResult: "Clear Result",
+        latestBlocks: "Latest Blocks",
+        waitingRefresh: "Waiting for refresh",
+        refresh: "Refresh",
+        height: "Height",
+        blockHash: "Block Hash",
+        transactions: "Transactions",
+        size: "Size",
+        time: "Time",
+        latestTxs: "Latest Transactions",
+        txId: "Transaction ID",
+        outputTotal: "Output Total",
+        prevPage: "Previous",
+        nextPage: "Next",
+        rank: "Rank",
+        address: "Address",
+        balance: "Balance",
+        txCount: "Tx Count",
+        share: "Share",
+        activeNodes: "Active Nodes",
+        normal: "Normal",
+        apiUnavailable: "Data service is temporarily unavailable",
+        updated: "Updated",
+        difficulty: "Difficulty",
+        onlineNodes: "Online nodes",
+        locatedReturned: (located, returned) => `Located ${located}, returned ${returned}`,
+        syncDone: "Synced",
+        syncInitial: "Initial sync in progress",
+        chainData: (value) => `Chain data ${value}`,
+        remaining: (value) => `Remaining ${value}`,
+        currentDifficulty: "Current Difficulty",
+        nextDifficulty: "Next Adjustment",
+        estimatedUp: (value) => `Estimated increase ${value}`,
+        estimatedDown: (value) => `Estimated decrease ${value}`,
+        estimatedFlat: "Estimated unchanged 0.0000%",
+        algorithm: "Algorithm",
+        sampleBlocks: "Sample Blocks",
+        nextAdjustmentHeight: "Next Adjustment Height",
+        averageBlockTime: "Average Block Time",
+        targetBlockTime: "Target Block Time",
+        difficultyRule: "Difficulty Rule",
+        seconds: "sec",
+        minutes: "min",
+        hours: "hr",
+        ago: "ago",
+        later: "later",
+        pageInfo: (page, pageCount, total) => `Page ${page} / ${pageCount}, ${total} addresses`,
+        noHolderData: "No holder data",
+        holderUnavailable: (message) => `Holder ranking unavailable: ${message}`,
+        noTxData: "No transaction data",
+        unknownNode: "Unknown node",
+        version: "Version",
+        location: "Location",
+        connection: "Connection",
+        inbound: "Inbound",
+        outbound: "Outbound",
+        port: "port",
+        noNodeDetails: "No node details",
+        querying: (query) => `Searching ${query}...`,
+        noResult: (message) => `No result found: ${message}`,
+        block: "Block",
+        blockSummary: (txs) => `This block contains ${txs} transactions.`,
+        confirmations: "confirmations",
+        txQuantity: "Transaction Count",
+        blockTime: "Block Time",
+        blockSize: "Block Size",
+        previousBlock: "Previous Block",
+        blockTxs: "Block Transactions",
+        technicalInfo: "Technical Info",
+        noData: "No data",
+        txDetails: "Transaction Details",
+        addressReceived: "This address received BTCC",
+        addressSpent: "This address spent BTCC",
+        addressInvolved: "This address was involved in this transaction",
+        miningReward: "Mining reward from a new block",
+        onchainTransfer: "Confirmed on-chain transfer",
+        txSummary: (desc, total) => `${desc}; transfer amount is ${total}.`,
+        confirmed: "Confirmed",
+        unconfirmed: "Unconfirmed",
+        txStatus: "Transaction Status",
+        success: "Success",
+        pending: "Pending",
+        confirmationsCount: "Confirmations",
+        currentAddressChange: "Current Address Change",
+        recipientCount: "Recipient Count",
+        transferAmount: "Transfer Amount",
+        shownRecipients: "Shown Recipients",
+        source: "Source",
+        destination: "Destination",
+        to: "To",
+        oldBalances: (count) => `${count} previous outputs`,
+        recipients: (count) => `${count} recipient addresses`,
+        coinbaseReward: "Mining Reward (Coinbase)",
+        currentAddressNet: (value) => `Current address net change: ${value}`,
+        totalOutput: (value) => `Total output: ${value}`,
+        visibleOutput: (value) => `Main view amount: ${value}`,
+        likelyChangeHidden: "Likely change output is hidden here; full outputs are in technical details",
+        currentAddressReceivedAmount: "Amount Received by Current Address",
+        mainRecipients: "Main Recipients",
+        onlyFirstRecipients: (count) => `Showing first ${count}; full list is in technical details`,
+        noRecipientData: "No recipient data",
+        noAddressOutput: "No address output",
+        currentAddress: "Current address",
+        txRawInfo: "Transaction ID and Raw Info",
+        versionLabel: "Version",
+        technicalInputsOutputs: "Technical Details: Inputs and Outputs",
+        inputsWhereFrom: "Inputs: Where funds came from",
+        outputsWhereTo: "Full Outputs: Where funds went on-chain",
+        sourceTx: "Source Transaction",
+        sourceIndex: "Source Index",
+        recipientAddress: "Recipient Address",
+        amount: "Amount",
+        noInputData: "No input data",
+        noOutputData: "No output data",
+        addressDetails: "Address Details",
+        addressSummary: (balance) => `Current balance of this address is ${balance}.`,
+        confirmedBalance: "Confirmed",
+        unconfirmedBalance: "Unconfirmed",
+        totalReceived: "Total Received",
+        totalSent: "Total Sent",
+        recentTransactions: "Recent Transactions",
+        type: "Type",
+        addressChange: "Address Change",
+        income: "Income",
+        expense: "Expense",
+        related: "Related",
+        noAddressTxs: "No available transactions for this address"
+      }
+    };
+
+    const t = (key, ...args) => {
+      const value = translations[currentLang][key] ?? translations.zh[key] ?? key;
+      return typeof value === "function" ? value(...args) : value;
+    };
+
+    const requestFrom = async (base, path) => {
+      const response = await fetch(`${base}${path}`, { cache: "no-store" });
+      const text = await response.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch (error) {
+        data = text;
+      }
+      if (!response.ok) {
+        const message = data?.detail || data?.error || data?.message || `HTTP ${response.status}`;
+        throw new Error(message);
+      }
+      return data;
+    };
+
+    const request = (path) => requestFrom(API, path);
+    const legacyRequest = (path) => requestFrom(LEGACY_API, path);
+
+    const fetchBlock = async (id) => {
+      const key = String(id);
+      if (cache.blocks.has(key)) return cache.blocks.get(key);
+      const block = await request(`/api/v1/block/${encodeURIComponent(key)}`);
+      cache.blocks.set(key, block);
+      cache.blocks.set(String(block.height), block);
+      cache.blocks.set(block.hash, block);
+      return block;
+    };
+
+    const fetchTx = async (txid) => {
+      const key = String(txid);
+      if (cache.txs.has(key)) return cache.txs.get(key);
+      const tx = await request(`/api/v1/tx/${encodeURIComponent(key)}`);
+      cache.txs.set(key, tx);
+      cache.txs.set(tx.txid, tx);
+      return tx;
+    };
+
+    const compact = (value, left = 10, right = 10) => {
+      const text = String(value ?? "");
+      if (text.length <= left + right + 3) return text;
+      return `${text.slice(0, left)}...${text.slice(-right)}`;
+    };
+
+    const btcc = (value) => {
+      const n = Number(value || 0);
+      const coins = n > 21000000 ? n / 100000000 : n;
+      return `${coins.toLocaleString(currentLang === "en" ? "en-US" : "zh-CN", { maximumFractionDigits: 8 })} BTCC`;
+    };
+
+    const balanceCoins = (value) => {
+      const n = Number(value || 0);
+      return n > 21000000 ? n / 100000000 : n;
+    };
+
+    const number = (value, digits = 0) => {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "-";
+      return n.toLocaleString(currentLang === "en" ? "en-US" : "zh-CN", { maximumFractionDigits: digits });
+    };
+
+    const hashrate = (value) => {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "-";
+      const units = [
+        ["EH/s", 1e18],
+        ["PH/s", 1e15],
+        ["TH/s", 1e12],
+        ["GH/s", 1e9],
+        ["MH/s", 1e6]
+      ];
+      const unit = units.find(([, size]) => n >= size);
+      return unit ? `${(n / unit[1]).toFixed(2)} ${unit[0]}` : `${n.toFixed(2)} H/s`;
+    };
+
+    const bytes = (value) => {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "-";
+      const units = [
+        ["TB", 1024 ** 4],
+        ["GB", 1024 ** 3],
+        ["MB", 1024 ** 2],
+        ["KB", 1024]
+      ];
+      const unit = units.find(([, size]) => n >= size);
+      return unit ? `${(n / unit[1]).toFixed(2)} ${unit[0]}` : `${number(n)} bytes`;
+    };
+
+    const percent = (value, digits = 2) => {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "-";
+      return `${n.toFixed(digits)}%`;
+    };
+
+    const difficultyChangeText = (value) => {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "-";
+      if (n > 0) return t("estimatedUp", `${Math.abs(n).toFixed(4)}%`);
+      if (n < 0) return t("estimatedDown", `${Math.abs(n).toFixed(4)}%`);
+      return t("estimatedFlat");
+    };
+
+    const difficultyChangeClass = (value) => {
+      const n = Number(value);
+      if (!Number.isFinite(n) || n === 0) return "";
+      return n > 0 ? "minus" : "plus";
+    };
+
+    const isoTime = (value) => {
+      if (!value) return "-";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "-";
+      return date.toLocaleString("zh-CN");
+    };
+
+    const getTxTime = (tx) => tx?.time ?? tx?.blocktime ?? tx?.block_time ?? tx?.timestamp;
+    const txIdOf = (tx) => tx?.txid || tx?.hash || tx?.tx_hash || tx?.txHash || "";
+
+    const formatTime = (seconds) => {
+      const ts = Number(seconds) * 1000;
+      if (!Number.isFinite(ts)) return "-";
+      return new Date(ts).toLocaleString(currentLang === "en" ? "en-US" : "zh-CN");
+    };
+
+    const timeAgo = (seconds) => {
+      const ts = Number(seconds) * 1000;
+      if (!Number.isFinite(ts)) return "-";
+      const diff = Date.now() - ts;
+      const abs = Math.abs(diff);
+      const minute = 60 * 1000;
+      const hour = 60 * minute;
+      const day = 24 * hour;
+      const suffix = diff >= 0 ? t("ago") : t("later");
+      if (abs < minute) return currentLang === "en" ? `${Math.floor(abs / 1000)} ${t("seconds")} ${suffix}` : `${Math.floor(abs / 1000)} ${t("seconds")}${suffix}`;
+      if (abs < hour) return currentLang === "en" ? `${Math.floor(abs / minute)} ${t("minutes")} ${suffix}` : `${Math.floor(abs / minute)} ${t("minutes")}${suffix}`;
+      if (abs < day) return currentLang === "en" ? `${Math.floor(abs / hour)} ${t("hours")} ${suffix}` : `${Math.floor(abs / hour)} ${t("hours")}${suffix}`;
+      return formatTime(seconds);
+    };
+
+    const fullTime = (seconds) => {
+      const absolute = formatTime(seconds);
+      const relative = timeAgo(seconds);
+      return relative && relative !== absolute ? `${absolute} (${relative})` : absolute;
+    };
+
+    const setStatus = (ok, text) => {
+      $("apiStatus").classList.toggle("ok", ok);
+      $("apiStatus").classList.toggle("error", !ok);
+      $("apiStatus").querySelector("span:last-child").textContent = text;
+      $("lastUpdated").classList.toggle("ok", ok);
+      $("lastUpdated").classList.toggle("error", !ok);
+      $("lastUpdated").querySelector("span:last-child").textContent = ok
+        ? `${t("updated")} ${new Date().toLocaleTimeString(currentLang === "en" ? "en-US" : "zh-CN")}`
+        : text;
+    };
+
+    const applyStaticText = () => {
+      document.documentElement.lang = currentLang === "en" ? "en" : "zh-CN";
+      document.title = currentLang === "en" ? "BTCC Blockchain Explorer" : "BTCC 区块链浏览器";
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        element.textContent = t(element.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach((element) => {
+        element.innerHTML = t(element.dataset.i18nHtml);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+        element.setAttribute("placeholder", t(element.dataset.i18nPlaceholder));
+      });
+      $("brandHome").setAttribute("aria-label", t("homeAria"));
+      document.querySelectorAll("[data-lang]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.lang === currentLang);
+      });
+    };
+
+    const rerenderCachedData = () => {
+      if (lastChain && lastMining && lastNetwork) {
+        renderNetworkSummary(lastChain, lastMining, lastNetwork);
+        renderMining(lastMining);
+        renderNodes(lastNetwork);
+        setStatus(true, t("normal"));
+      }
+      if (lastBlocks.length) {
+        renderBlocks(lastBlocks);
+        renderLatestTxs(lastBlocks.filter((block) => !block.error));
+      }
+      if (richRows.length) renderRichPage();
+    };
+
+    const linked = (value, attributes = "") =>
+      `<a href="#" data-search="${escapeHtml(value)}" ${attributes} title="${escapeHtml(value)}" class="hash">${escapeHtml(compact(value))}</a>`;
+
+    const metric = (label, value) => `
+      <div>
+        <b>${escapeHtml(label)}</b>
+        <span>${value}</span>
+      </div>
+    `;
+
+    const inlineStat = (label, value) => `
+      <div class="inline-stat"><b>${escapeHtml(label)}${currentLang === "en" ? ": " : "："}</b><span>${value}</span></div>
+    `;
+
+    const labelValue = (label, value) =>
+      `${escapeHtml(label)}${currentLang === "en" ? ": " : "："}${value}`;
+
+    const txOutputTotal = (tx) => (tx.vout || []).reduce((sum, output) => sum + outputValue(output), 0);
+    const outputAddress = (output) =>
+      output?.scriptPubKey?.address || output?.scriptPubKey?.addresses?.[0] || output?.address || "";
+    const outputValue = (output) => {
+      const n = Number(output?.value || 0);
+      return n > 21000000 ? n / 100000000 : n;
+    };
+    const inputAddress = (input) => input?.prev_address || input?.address || "";
+    const inputValue = (input) => {
+      const n = Number(input?.prev_value ?? input?.value ?? 0);
+      return n > 21000000 ? n / 100000000 : n;
+    };
+
+    const addressDelta = (tx, address) => {
+      if (!tx || tx.error) return null;
+      const received = (tx.vout || [])
+        .filter((output) => outputAddress(output) === address)
+        .reduce((sum, output) => sum + outputValue(output), 0);
+      const spent = (tx.vin || [])
+        .filter((input) => inputAddress(input) === address)
+        .reduce((sum, input) => sum + inputValue(input), 0);
+      if (!received && !spent) return null;
+      return received - spent;
+    };
+
+    const signedBtcc = (value) => {
+      if (value == null || !Number.isFinite(Number(value))) return "-";
+      const n = Number(value);
+      const sign = n > 0 ? "+" : "";
+      return `${sign}${btcc(n)}`;
+    };
+
+    const richBalanceChange = (row) => {
+      if (!row?.address) return "";
+      const previous = previousRichBalances.get(row.address);
+      const current = balanceCoins(row.balance);
+      if (!Number.isFinite(previous) || !Number.isFinite(current)) return "";
+      const diff = current - previous;
+      if (Math.abs(diff) < 0.00000001) return "";
+      const direction = diff > 0 ? "up" : "down";
+      const arrow = diff > 0 ? "▲" : "▼";
+      return `<span class="balance-change ${direction}">${arrow} ${btcc(Math.abs(diff))}</span>`;
+    };
+
+    const estimatedMinedSupply = (height) => {
+      const halvingInterval = 210000;
+      let remainingBlocks = Math.max(0, Number(height || 0) + 1);
+      let reward = 50;
+      let mined = 0;
+      while (remainingBlocks > 0 && reward > 0) {
+        const blocks = Math.min(remainingBlocks, halvingInterval);
+        mined += blocks * reward;
+        remainingBlocks -= blocks;
+        reward /= 2;
+      }
+      return mined;
+    };
+
+    const showPage = (pageId) => {
+      activePageId = pageId;
+      $("resultSection").classList.add("hidden");
+      const visible = new Set(pageId === "homePage" ? ["networkPage", "miningPage", "homePage", "homeTxPage"] : [pageId]);
+      document.querySelectorAll(".page-section").forEach((section) => {
+        section.classList.toggle("hidden", !visible.has(section.id));
+      });
+      document.querySelectorAll(".nav-button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.pageTarget === pageId);
+      });
+    };
+
+    const showQueryResult = () => {
+      $("resultSection").classList.remove("hidden");
+      document.querySelectorAll(".page-section").forEach((section) => {
+        section.classList.add("hidden");
+      });
+      document.querySelectorAll(".nav-button").forEach((button) => {
+        button.classList.remove("active");
+      });
+    };
+
+    const updateQueryUrl = (query) => {
+      const url = new URL(window.location.href);
+      if (query) {
+        url.searchParams.set("q", query);
+      } else {
+        url.searchParams.delete("q");
+      }
+      window.history.replaceState(null, "", url);
+    };
+
+    const renderBlockResult = async (block) => {
+      const txids = Array.isArray(block.tx) ? block.tx : [];
+      const txs = await Promise.all(txids.slice(0, 30).map(async (txid) => {
+        try {
+          return await fetchTx(txid);
+        } catch (error) {
+          return { txid, error: error.message };
+        }
+      }));
+      const rows = txs.map((tx, index) => {
+        const when = getTxTime(tx) || block.time;
+        return `
+          <tr>
+            <td>${linked(tx.txid || txids[index])}</td>
+            <td class="numeric">${tx.error ? "-" : btcc(txOutputTotal(tx))}</td>
+            <td class="numeric">${when ? timeAgo(when) : "-"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      $("result").innerHTML = `
+        <div class="result-title">
+          <div>
+            <h2>${escapeHtml(t("block"))} #${escapeHtml(block.height)}</h2>
+            <p>${escapeHtml(t("blockSummary", number(block.nTx ?? txids.length)))}</p>
+          </div>
+          <span class="pill">${escapeHtml(block.confirmations)} ${escapeHtml(t("confirmations"))}</span>
+        </div>
+        <div class="summary-grid">
+          ${metric(t("blockHeight"), number(block.height))}
+          ${metric(t("txQuantity"), number(block.nTx ?? txids.length))}
+          ${metric(t("blockTime"), fullTime(block.time))}
+          ${metric(t("blockSize"), `${number(block.size)} bytes`)}
+          ${metric(t("difficulty"), number(block.difficulty, 4))}
+          ${metric(t("previousBlock"), block.previousblockhash ? linked(block.previousblockhash) : "-")}
+        </div>
+        <details open>
+          <summary>${escapeHtml(t("blockTxs"))}</summary>
+          <div class="details-body table-wrap">
+            <table>
+              <thead><tr><th>${escapeHtml(t("txId"))}</th><th class="numeric">${escapeHtml(t("outputTotal"))}</th><th class="numeric">${escapeHtml(t("time"))}</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="3" class="muted">${escapeHtml(t("noTxData"))}</td></tr>`}</tbody>
+            </table>
+          </div>
+        </details>
+        <details>
+          <summary>${escapeHtml(t("technicalInfo"))}</summary>
+          <div class="details-body kv">
+            ${metric(t("blockHash"), `<code>${escapeHtml(block.hash)}</code>`)}
+            ${metric("Merkle Root", `<code>${escapeHtml(block.merkleroot)}</code>`)}
+            ${metric("Bits", `<code>${escapeHtml(block.bits)}</code>`)}
+          </div>
+        </details>
+      `;
+    };
+
+    const renderTxResult = (tx, addressContext = "") => {
+      const txTime = getTxTime(tx);
+      const outputs = tx.vout || [];
+      const inputs = tx.vin || [];
+      const total = txOutputTotal(tx);
+      const contextDelta = addressContext ? addressDelta(tx, addressContext) : null;
+      const isCoinbase = inputs.some((input) => input.coinbase);
+      const recipients = outputs
+        .map((output) => ({
+          n: output.n,
+          address: outputAddress(output),
+          value: outputValue(output)
+        }))
+        .filter((output) => output.value || output.address);
+      const highlighted = addressContext
+        ? recipients.filter((output) => output.address === addressContext)
+        : [];
+      const mainRecipients = highlighted.length ? highlighted : recipients.slice(0, 8);
+      const visibleRecipients = addressContext
+        ? mainRecipients
+        : !isCoinbase && recipients.length === 2
+          ? [recipients.reduce((largest, output) => output.value > largest.value ? output : largest, recipients[0])]
+          : mainRecipients;
+      const hiddenLikelyChangeCount = mainRecipients.length - visibleRecipients.length;
+      const visibleTotal = visibleRecipients.reduce((sum, output) => sum + output.value, 0);
+      const directionText = addressContext
+        ? contextDelta > 0
+          ? t("addressReceived")
+          : contextDelta < 0
+            ? t("addressSpent")
+            : t("addressInvolved")
+        : isCoinbase
+          ? t("miningReward")
+          : t("onchainTransfer");
+      const flowFrom = isCoinbase
+        ? t("coinbaseReward")
+        : t("oldBalances", inputs.length);
+      const flowTo = addressContext && highlighted.length
+        ? addressContext
+        : t("recipients", visibleRecipients.length);
+      const flowAmount = addressContext && contextDelta != null
+        ? signedBtcc(contextDelta)
+        : btcc(visibleTotal || total);
+      const amountClass = contextDelta > 0 ? "plus" : contextDelta < 0 ? "minus" : "";
+
+      const recipientRows = visibleRecipients.map((output) => `
+        <div class="address-line${addressContext && output.address === addressContext ? " highlight" : ""}">
+          <div>
+            ${output.address ? `<a href="#" data-search="${escapeHtml(output.address)}" class="hash">${escapeHtml(output.address)}</a>` : `<span class="muted">${escapeHtml(t("noAddressOutput"))}</span>`}
+            ${addressContext && output.address === addressContext ? `<span class="pill">${escapeHtml(t("currentAddress"))}</span>` : ""}
+          </div>
+          <div class="amount">${btcc(output.value)}</div>
+        </div>
+      `).join("");
+
+      const inputRows = inputs.map((input, index) => `
+        <tr${addressContext && inputAddress(input) === addressContext ? ' class="highlight"' : ""}>
+          <td>${escapeHtml(index)}</td>
+          <td>${input.coinbase ? "Coinbase" : linked(input.txid || input.prev_txid || "")}</td>
+          <td class="numeric">${escapeHtml(input.vout ?? "-")}</td>
+        </tr>
+      `).join("");
+
+      const outputRows = recipients.map((output) => `
+        <tr${addressContext && output.address === addressContext ? ' class="highlight"' : ""}>
+          <td>${escapeHtml(output.n)}</td>
+          <td>${output.address ? `<a href="#" data-search="${escapeHtml(output.address)}" class="hash">${escapeHtml(output.address)}</a>` : "-"}</td>
+          <td class="numeric">${btcc(output.value)}</td>
+        </tr>
+      `).join("");
+
+      $("result").innerHTML = `
+        <div class="result-title">
+          <div>
+            <h2>${escapeHtml(t("txDetails"))}</h2>
+            <p>${escapeHtml(t("txSummary", directionText, flowAmount))}</p>
+          </div>
+          <span class="tag ${tx.blockhash ? "green" : ""}">${tx.blockhash ? escapeHtml(t("confirmed")) : escapeHtml(t("unconfirmed"))}</span>
+        </div>
+
+        <div class="summary-grid">
+          ${metric(t("txStatus"), tx.blockhash ? t("success") : t("pending"))}
+          ${metric(t("block"), tx.blockhash ? linked(tx.blockhash) : "-")}
+          ${metric(t("confirmationsCount"), number(tx.confirmations))}
+          ${metric(t("time"), txTime ? fullTime(txTime) : "-")}
+          ${metric(addressContext ? t("currentAddressChange") : t("transferAmount"), `<span class="amount ${amountClass}">${flowAmount}</span>`)}
+          ${metric(t("shownRecipients"), number(visibleRecipients.length))}
+        </div>
+
+        <div class="flow-card">
+          <div class="flow-row">
+            <div class="flow-side">
+              <strong>${escapeHtml(t("source"))}</strong>
+              <div class="main">${escapeHtml(flowFrom)}</div>
+            </div>
+            <div class="flow-arrow">${escapeHtml(t("to"))}</div>
+            <div class="flow-side">
+              <strong>${escapeHtml(t("destination"))}</strong>
+              <div class="main">${addressContext && highlighted.length ? `<a href="#" data-search="${escapeHtml(flowTo)}" class="hash">${escapeHtml(flowTo)}</a>` : escapeHtml(flowTo)}</div>
+              <div class="sub">${addressContext && contextDelta != null ? escapeHtml(t("currentAddressNet", signedBtcc(contextDelta))) : escapeHtml(t("visibleOutput", btcc(visibleTotal || total)))}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <h2>${escapeHtml(addressContext && highlighted.length ? t("currentAddressReceivedAmount") : t("mainRecipients"))}</h2>
+            ${hiddenLikelyChangeCount > 0 ? `<span class="muted">${escapeHtml(t("likelyChangeHidden"))}</span>` : recipients.length > visibleRecipients.length ? `<span class="muted">${escapeHtml(t("onlyFirstRecipients", visibleRecipients.length))}</span>` : ""}
+          </div>
+          <div class="address-list">
+            ${recipientRows || `<div class="muted">${escapeHtml(t("noRecipientData"))}</div>`}
+          </div>
+        </div>
+
+        <details>
+          <summary>${escapeHtml(t("txRawInfo"))}</summary>
+          <div class="details-body kv">
+            ${metric(t("txId"), `<code>${escapeHtml(tx.txid)}</code>`)}
+            ${metric("Hash", `<code>${escapeHtml(tx.hash)}</code>`)}
+            ${metric(t("size"), `${number(tx.size)} bytes / ${number(tx.vsize)} vbytes`)}
+            ${metric(t("versionLabel"), number(tx.version))}
+          </div>
+        </details>
+
+        <details>
+          <summary>${escapeHtml(t("technicalInputsOutputs"))}</summary>
+          <div class="details-body two-cols">
+            <div class="table-wrap">
+              <h3>${escapeHtml(t("inputsWhereFrom"))}</h3>
+              <table>
+                <thead><tr><th>#</th><th>${escapeHtml(t("sourceTx"))}</th><th class="numeric">${escapeHtml(t("sourceIndex"))}</th></tr></thead>
+                <tbody>${inputRows || `<tr><td colspan="3" class="muted">${escapeHtml(t("noInputData"))}</td></tr>`}</tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <h3>${escapeHtml(t("outputsWhereTo"))}</h3>
+              <table>
+                <thead><tr><th>#</th><th>${escapeHtml(t("recipientAddress"))}</th><th class="numeric">${escapeHtml(t("amount"))}</th></tr></thead>
+                <tbody>${outputRows || `<tr><td colspan="3" class="muted">${escapeHtml(t("noOutputData"))}</td></tr>`}</tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      `;
+    };
+
+    const renderAddressResult = async (address) => {
+      const [newBalance, oldBalance, newHistory, oldHistory] = await Promise.allSettled([
+        request(`/api/v1/address/${encodeURIComponent(address)}/balance`),
+        legacyRequest(`/api/address/${encodeURIComponent(address)}`),
+        request(`/api/v1/address/${encodeURIComponent(address)}/txs?limit=20&offset=0`),
+        legacyRequest(`/api/address/${encodeURIComponent(address)}/txs?page=1`)
+      ]);
+
+      const legacyBalance = oldBalance.status === "fulfilled" ? oldBalance.value : null;
+      const balance = newBalance.status === "fulfilled"
+        ? {
+            ...newBalance.value,
+            total_received: legacyBalance?.total_received,
+            total_sent: legacyBalance?.total_sent,
+            tx_count: legacyBalance?.tx_count
+          }
+        : legacyBalance
+          ? {
+              type: "legacy-index",
+              total: legacyBalance.balance,
+              confirmed: legacyBalance.balance,
+              unconfirmed: legacyBalance.unconfirmed_balance,
+              total_received: legacyBalance.total_received,
+              total_sent: legacyBalance.total_sent,
+              tx_count: legacyBalance.tx_count
+            }
+          : null;
+
+      const newList = newHistory.status === "fulfilled"
+        ? (Array.isArray(newHistory.value) ? newHistory.value : newHistory.value.data || newHistory.value.transactions || [])
+        : [];
+      const oldList = oldHistory.status === "fulfilled"
+        ? (oldHistory.value.data || oldHistory.value.transactions || [])
+        : [];
+      const list = newList.length ? newList : oldList;
+
+      if (!balance && !list.length) {
+        const reason = [newBalance, oldBalance, newHistory, oldHistory]
+          .filter((item) => item.status === "rejected")
+          .map((item) => item.reason.message)
+          .join("; ");
+        throw new Error(reason || "address not found");
+      }
+
+      const detailedRows = await Promise.all(list.slice(0, 20).map(async (tx) => {
+        const txid = txIdOf(tx);
+        let when = getTxTime(tx);
+        const height = tx.height ?? tx.block_height ?? tx.blockheight ?? "-";
+        let amount = tx.value ?? tx.amount ?? null;
+        try {
+          const detail = await fetchTx(txid);
+          when = when || getTxTime(detail);
+          amount = addressDelta(detail, address) ?? amount;
+        } catch (error) {
+          try {
+            const legacyTx = await legacyRequest(`/api/tx/${encodeURIComponent(txid)}`);
+            when = when || getTxTime(legacyTx);
+            amount = addressDelta(legacyTx, address) ?? amount;
+          } catch (legacyError) {
+            amount = tx.total_output ?? amount;
+          }
+        }
+        const direction = amount > 0 ? t("income") : amount < 0 ? t("expense") : t("related");
+        const cls = amount > 0 ? "green" : amount < 0 ? "red" : "";
+        return `
+          <tr>
+            <td>${txid ? linked(txid, `data-address-context="${escapeHtml(address)}"`) : "-"}</td>
+            <td><span class="tag ${cls}">${direction}</span></td>
+            <td class="numeric">${height}</td>
+            <td class="numeric"><span class="amount ${amount > 0 ? "plus" : amount < 0 ? "minus" : ""}">${signedBtcc(amount)}</span></td>
+            <td class="numeric">${when ? timeAgo(when) : "-"}</td>
+          </tr>
+        `;
+      }));
+
+      $("result").innerHTML = `
+        <div class="result-title">
+          <div>
+            <h2>${escapeHtml(t("addressDetails"))}</h2>
+            <p>${escapeHtml(t("addressSummary", balance ? btcc(balance.total) : "-"))}</p>
+          </div>
+          <span class="pill">${escapeHtml(balance?.type || "address")}</span>
+        </div>
+        <div class="summary-grid">
+          ${metric(t("balance"), balance ? btcc(balance.total) : "-")}
+          ${metric(t("confirmedBalance"), balance ? btcc(balance.confirmed) : "-")}
+          ${metric(t("unconfirmedBalance"), balance ? btcc(balance.unconfirmed) : "-")}
+          ${metric(t("totalReceived"), balance?.total_received == null ? "-" : btcc(balance.total_received))}
+          ${metric(t("totalSent"), balance?.total_sent == null ? "-" : btcc(balance.total_sent))}
+          ${metric(t("txCount"), number(balance?.tx_count))}
+        </div>
+        <details open>
+          <summary>${escapeHtml(t("recentTransactions"))}</summary>
+          <div class="details-body table-wrap">
+            <table>
+              <thead><tr><th>${escapeHtml(t("txId"))}</th><th>${escapeHtml(t("type"))}</th><th class="numeric">${escapeHtml(t("height"))}</th><th class="numeric">${escapeHtml(t("addressChange"))}</th><th class="numeric">${escapeHtml(t("time"))}</th></tr></thead>
+              <tbody>${detailedRows.join("") || `<tr><td colspan="5" class="muted">${escapeHtml(t("noAddressTxs"))}</td></tr>`}</tbody>
+            </table>
+          </div>
+        </details>
+        <details>
+          <summary>${escapeHtml(t("address"))}</summary>
+          <div class="details-body"><code>${escapeHtml(address)}</code></div>
+        </details>
+      `;
+    };
+
+    const search = async (raw) => {
+      const query = String(raw || "").trim();
+      if (!query) return;
+      lastQuery = query;
+      $("searchInput").value = query;
+      updateQueryUrl(query);
+      showQueryResult();
+      $("result").innerHTML = `<p class="muted">${escapeHtml(t("querying", query))}</p>`;
+
+      try {
+        if (/^\d+$/.test(query)) {
+          currentAddressContext = "";
+          await renderBlockResult(await fetchBlock(query));
+          return;
+        }
+        if (/^[0-9a-fA-F]{64}$/.test(query)) {
+          const addressContext = currentAddressContext;
+          try {
+            const block = await fetchBlock(query);
+            currentAddressContext = "";
+            await renderBlockResult(block);
+          } catch (blockError) {
+            currentAddressContext = addressContext;
+            renderTxResult(await fetchTx(query), addressContext);
+          }
+          return;
+        }
+        currentAddressContext = query;
+        await renderAddressResult(query);
+      } catch (error) {
+        $("result").innerHTML = `<p class="error-text">${escapeHtml(t("noResult", error.message))}</p>`;
+      }
+    };
+
+    const loadBlocks = async (height) => {
+      const heights = Array.from({ length: 10 }, (_, index) => height - index).filter((item) => item >= 0);
+      const result = [];
+      for (const item of heights) {
+        try {
+          result.push(await fetchBlock(item));
+        } catch (error) {
+          result.push({ height: item, error: error.message });
+        }
+      }
+      return result;
+    };
+
+    const renderBlocks = (blocks) => {
+      $("blocksBody").innerHTML = blocks.map((block) => `
+        <tr>
+          <td><a href="#" data-search="${escapeHtml(block.height)}">${escapeHtml(block.height)}</a></td>
+          <td>${block.hash ? linked(block.hash) : `<span class="muted">${escapeHtml(block.error || "-")}</span>`}</td>
+          <td class="numeric">${number(block.nTx ?? block.tx?.length)}</td>
+          <td class="numeric">${block.size ? `${number(block.size)} bytes` : "-"}</td>
+          <td class="numeric">${block.time ? timeAgo(block.time) : "-"}</td>
+        </tr>
+      `).join("");
+    };
+
+    const renderLatestTxs = async (blocks) => {
+      const candidates = blocks.flatMap((block) => (block.tx || []).slice(0, 4).map((txid) => ({ block, txid }))).slice(0, 12);
+      const txs = await Promise.all(candidates.map(async ({ block, txid }) => {
+        try {
+          return { block, tx: await fetchTx(txid) };
+        } catch (error) {
+          return { block, tx: { txid, error: error.message } };
+        }
+      }));
+
+      $("txBody").innerHTML = txs.map(({ block, tx }) => {
+        const when = getTxTime(tx) || block.time;
+        return `
+          <tr>
+            <td>${linked(tx.txid)}</td>
+            <td class="numeric"><a href="#" data-search="${escapeHtml(block.height)}">${escapeHtml(block.height)}</a></td>
+            <td class="numeric">${tx.error ? "-" : btcc(txOutputTotal(tx))}</td>
+            <td class="numeric">${when ? timeAgo(when) : "-"}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="4" class="muted">${escapeHtml(t("noTxData"))}</td></tr>`;
+    };
+
+    const renderRichPage = () => {
+      const pageCount = Math.max(1, Math.ceil(richRows.length / RICH_PAGE_SIZE));
+      richPage = Math.min(Math.max(1, richPage), pageCount);
+      const start = (richPage - 1) * RICH_PAGE_SIZE;
+      const rows = richRows.slice(start, start + RICH_PAGE_SIZE);
+      $("richBody").innerHTML = rows.map((row) => `
+        <tr>
+          <td class="numeric">${escapeHtml(row.rank)}</td>
+          <td data-search="${escapeHtml(row.address)}"><a href="#" data-search="${escapeHtml(row.address)}" class="hash">${escapeHtml(row.address)}</a></td>
+          <td class="numeric"><span class="balance-cell"><span>${btcc(row.balance)}</span>${richBalanceChange(row)}</span></td>
+          <td class="numeric">${number(row.tx_count)}</td>
+          <td class="numeric">${Number(row.percent || 0).toFixed(4)}%</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="muted">${escapeHtml(t("noHolderData"))}</td></tr>`;
+      $("richPageInfo").textContent = t("pageInfo", richPage, pageCount, number(richRows.length));
+      $("richPrev").disabled = richPage <= 1;
+      $("richNext").disabled = richPage >= pageCount;
+    };
+
+    const loadRichList = async () => {
+      try {
+        const pages = await Promise.all([1, 2, 3, 4].map((page) => legacyRequest(`/api/richlist?page=${page}`)));
+        const nextRows = pages.flatMap((page) => page.data || []).slice(0, 200);
+        const stored = window.localStorage?.getItem("btcc_rich_balances");
+        previousRichBalances = new Map(stored ? JSON.parse(stored) : []);
+        richRows = nextRows;
+        window.localStorage?.setItem("btcc_rich_balances", JSON.stringify(
+          richRows.map((row) => [row.address, balanceCoins(row.balance)])
+        ));
+        richPage = 1;
+        renderRichPage();
+      } catch (error) {
+        $("richBody").innerHTML = `<tr><td colspan="5" class="muted">${escapeHtml(t("holderUnavailable", error.message))}</td></tr>`;
+      }
+    };
+
+    const renderMining = (mining) => {
+      const adjustment = mining.difficulty_adjustment || {};
+      const currentDifficulty = mining.current_difficulty ?? adjustment.current_difficulty ?? mining.difficulty;
+      const nextDifficulty = adjustment.estimated_next_difficulty;
+      const change = adjustment.estimated_difficulty_change_percent;
+      const changeLabel = difficultyChangeText(change);
+      const changeClass = difficultyChangeClass(change);
+      $("miningCard").innerHTML = `
+        <div class="mining-card">
+          <div class="mining-hero">
+            <div>
+              <div class="label">${escapeHtml(t("currentDifficulty"))}</div>
+              <div class="big">${number(currentDifficulty, 4)}</div>
+            </div>
+            <div>
+              <div class="label">${escapeHtml(t("nextDifficulty"))}</div>
+              <div class="big">${nextDifficulty == null ? "-" : number(nextDifficulty, 4)}</div>
+              <div class="note"><span class="amount ${changeClass}">${changeLabel}</span></div>
+            </div>
+          </div>
+          <div class="mining-stats">
+            ${inlineStat(t("algorithm"), "SHA-256")}
+            ${inlineStat(t("sampleBlocks"), number(mining.hashrate_sample_blocks))}
+            ${inlineStat(t("nextAdjustmentHeight"), number(adjustment.next_adjustment_height))}
+            ${inlineStat(t("averageBlockTime"), adjustment.forecast_average_block_time_seconds == null ? "-" : `${number(adjustment.forecast_average_block_time_seconds, 2)} ${t("seconds")}`)}
+            ${inlineStat(t("targetBlockTime"), adjustment.target_block_time_seconds == null ? "-" : `${number(adjustment.target_block_time_seconds)} ${t("seconds")}`)}
+            ${inlineStat(t("difficultyRule"), escapeHtml(adjustment.algorithm_name || mining.difficulty_algorithm || adjustment.algorithm || "-"))}
+          </div>
+        </div>
+      `;
+    };
+
+    const renderNodes = (network) => {
+      const peers = network?.peers || network?.nodes || [];
+      const list = Array.isArray(peers) ? peers.slice(0, 20) : [];
+      $("nodesCard").innerHTML = list.length
+        ? `<div class="node-list">${list.map((node) => `
+            <div class="node">
+              <strong>${escapeHtml(node.address || node.addr || node.ip || t("unknownNode"))}</strong>
+              <span>${labelValue(t("version"), escapeHtml(node.subversion || node.version || node.subver || "-"))}</span>
+              <span>${labelValue(t("height"), escapeHtml(node.synced_blocks ?? node.height ?? node.synced_headers ?? "-"))}</span>
+              <span>${labelValue(t("location"), escapeHtml([node.location?.country, node.location?.region, node.location?.city].filter(Boolean).join(" / ") || "-"))}</span>
+              <span>${labelValue(t("connection"), `${node.inbound ? escapeHtml(t("inbound")) : escapeHtml(t("outbound"))}${currentLang === "en" ? ", " : "，"}${escapeHtml(t("port"))} ${escapeHtml(node.port ?? "-")}`)}</span>
+            </div>
+          `).join("")}</div>`
+        : `<div class="card-pad muted">${escapeHtml(t("noNodeDetails"))}</div>`;
+    };
+
+    const renderNetworkSummary = (chain, mining, network) => {
+      const height = Number(chain.blocks ?? chain.headers ?? chain.height);
+      const bestHash = chain.best_block_hash || chain.bestblockhash || mining.best_block_hash || mining.bestblockhash;
+      const currentDifficulty = mining.current_difficulty
+        ?? mining.difficulty_adjustment?.current_difficulty
+        ?? chain.difficulty
+        ?? mining.difficulty;
+      const peerTotal = network.total_peer_count ?? network.total_peers ?? network.count ?? (network.nodes || network.peers || []).length;
+      const publicPeerCount = network.public_peer_count ?? network.returned_count ?? (network.nodes || []).length;
+      const returnedPeerCount = network.returned_count ?? (network.nodes || network.peers || []).length;
+      const maxSupply = 21000000;
+      const minedSupply = estimatedMinedSupply(height);
+      $("height").textContent = number(height);
+      $("heightSub").textContent = bestHash ? compact(bestHash, 12, 12) : "-";
+      $("hashrate").textContent = hashrate(mining.network_hashps ?? mining.networkhashps);
+      $("difficulty").textContent = `${t("difficulty")} ${number(currentDifficulty, 4)}`;
+      $("peers").textContent = number(peerTotal);
+      $("peersSub").textContent = t("onlineNodes");
+      $("publicPeers").textContent = number(publicPeerCount);
+      $("returnedPeers").textContent = t("locatedReturned", number(network.located_count), number(returnedPeerCount));
+      $("syncProgress").textContent = percent(Number(chain.verification_progress || 0) * 100, 2);
+      $("ibdStatus").textContent = chain.initial_block_download ? t("syncInitial") : t("syncDone");
+      $("medianTime").textContent = chain.median_time ? formatTime(chain.median_time) : "-";
+      $("chainSize").textContent = t("chainData", bytes(chain.size_on_disk));
+      $("minedSupply").textContent = btcc(minedSupply);
+      $("remainingSupply").textContent = t("remaining", btcc(Math.max(0, maxSupply - minedSupply)));
+    };
+
+    const refresh = async () => {
+      try {
+        const [healthResult, chainResult, miningResult, networkResult] = await Promise.allSettled([
+          request("/api/v1/health"),
+          request("/api/v1/blockchain/info"),
+          request("/api/v1/mining/info"),
+          request("/api/v1/network/peers/map")
+        ]);
+
+        if (healthResult.status === "rejected" || chainResult.status === "rejected") {
+          throw new Error(healthResult.reason?.message || chainResult.reason?.message || t("apiUnavailable"));
+        }
+
+        const chain = chainResult.value;
+        const mining = miningResult.status === "fulfilled" ? miningResult.value : {};
+        const network = networkResult.status === "fulfilled" ? networkResult.value : {};
+        const height = Number(chain.blocks ?? chain.headers ?? chain.height);
+        lastChain = chain;
+        lastMining = mining;
+        lastNetwork = network;
+        renderNetworkSummary(chain, mining, network);
+        renderMining(mining);
+        renderNodes(network);
+        setStatus(true, t("normal"));
+
+        const blocks = await loadBlocks(height);
+        lastBlocks = blocks;
+        renderBlocks(blocks);
+        await renderLatestTxs(blocks.filter((block) => !block.error));
+        await loadRichList();
+      } catch (error) {
+        setStatus(false, error.message);
+      }
+    };
+
+    $("searchForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      search($("searchInput").value);
+    });
+
+    const handleSearchLinkClick = (event) => {
+      const target = event.target.closest("[data-search]");
+      if (!target) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const value = target.dataset.search;
+      if (target.dataset.addressContext) {
+        currentAddressContext = target.dataset.addressContext;
+      } else if (!/^[0-9a-fA-F]{64}$/.test(String(value || ""))) {
+        currentAddressContext = "";
+      }
+      $("searchInput").value = value;
+      search(value);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    document.addEventListener("click", handleSearchLinkClick, true);
+
+    $("clearResult").addEventListener("click", () => {
+      $("resultSection").classList.add("hidden");
+      $("result").innerHTML = "";
+      lastQuery = "";
+      currentAddressContext = "";
+      $("searchInput").value = "";
+      updateQueryUrl("");
+      showPage(activePageId);
+    });
+
+    $("brandHome").addEventListener("click", (event) => {
+      event.preventDefault();
+      $("resultSection").classList.add("hidden");
+      $("result").innerHTML = "";
+      lastQuery = "";
+      currentAddressContext = "";
+      $("searchInput").value = "";
+      updateQueryUrl("");
+      showPage("homePage");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    $("refreshButton").addEventListener("click", refresh);
+
+    $("richPrev").addEventListener("click", () => {
+      if (richPage <= 1) return;
+      richPage -= 1;
+      renderRichPage();
+    });
+
+    $("richNext").addEventListener("click", () => {
+      const pageCount = Math.max(1, Math.ceil(richRows.length / RICH_PAGE_SIZE));
+      if (richPage >= pageCount) return;
+      richPage += 1;
+      renderRichPage();
+    });
+
+    document.querySelectorAll("[data-lang]").forEach((button) => {
+      button.addEventListener("click", () => {
+        currentLang = button.dataset.lang === "en" ? "en" : "zh";
+        window.localStorage?.setItem("btcc_lang", currentLang);
+        applyStaticText();
+        rerenderCachedData();
+        if (!$("resultSection").classList.contains("hidden") && lastQuery) {
+          search(lastQuery);
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-page-target]").forEach((button) => {
+      button.addEventListener("click", () => {
+        showPage(button.dataset.pageTarget);
+      });
+    });
+
+    applyStaticText();
+    showPage("homePage");
+    refresh();
+    const initialQuery = new URLSearchParams(window.location.search).get("q");
+    if (initialQuery) {
+      search(initialQuery);
+    }
+    window.setInterval(refresh, 60000);
+  </script>
+</body>
+</html>
